@@ -50,10 +50,8 @@ def cloud_database_url():
 
 
 @st.cache_resource
-def connect_database():
+def connect_database(url):
     from sqlalchemy.engine import make_url
-
-    url = cloud_database_url()
 
     if url:
         db_url = make_url(url)
@@ -72,9 +70,9 @@ def connect_database():
 
 
 @st.cache_data(ttl=300)
-def load_orders():
+def load_orders(url):
 
-    engine = connect_database()
+    engine = connect_database(url)
 
     query = """
         SELECT *
@@ -92,11 +90,11 @@ def load_orders():
 
 
 @st.cache_data(ttl=300)
-def load_items():
+def load_items(url):
 
-    engine = connect_database()
+    engine = connect_database(url)
 
-    if cloud_database_url():
+    if url:
         query = """
             SELECT order_id, seller_id, price,
                    freight_value, category
@@ -123,8 +121,9 @@ def load_items():
 
 try:
 
-    orders = load_orders()
-    items = load_items()
+    db_url = cloud_database_url()
+    orders = load_orders(db_url)
+    items = load_items(db_url)
 
 except Exception as error:
     import traceback

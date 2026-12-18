@@ -127,6 +127,41 @@ try:
     items = load_items()
 
 except Exception as error:
+    import traceback
+
+    original = getattr(error, "orig", error)
+    details = str(original).lower()
+
+    checks = {
+        "password authentication": "Authentication failed",
+        "permission denied": "Permission denied",
+        "could not translate host": "DNS failure",
+        "timeout": "Connection timeout",
+        "connection refused": "Connection refused",
+        "no such file or directory": "Local database fallback",
+        "channel binding": "Channel binding error",
+        "ssl": "SSL connection error",
+        "does not exist": "Database or relation missing",
+        "no module named": "Missing Python dependency",
+        "read-only database user": "Incorrect database role"
+    }
+
+    diagnosis = next(
+        (value for key, value in checks.items() if key in details),
+        "Unclassified database error"
+    )
+
+    try:
+        configured = bool(cloud_database_url())
+    except Exception:
+        configured = False
+
+    print("CHAININTEL DIAGNOSTICS", flush=True)
+    print("Cloud URL configured:", configured, flush=True)
+    print("Error type:", type(original).__name__, flush=True)
+    print("Diagnosis:", diagnosis, flush=True)
+    print("SQLSTATE:", getattr(original, "pgcode", None), flush=True)
+
 
     st.error(
         "Database connection failed. Check connection settings."

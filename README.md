@@ -17,6 +17,13 @@ The project demonstrates practical applications of Python,
 PostgreSQL, advanced SQL, statistical forecasting and
 interactive business intelligence.
 
+## Live Interactive Dashboard
+
+[🚀 Launch ChainIntel Dashboard](https://chain-intel.streamlit.app)
+
+Cloud-hosted Supply Chain & Operations Intelligence platform
+powered by Python, PostgreSQL, Neon and Streamlit.
+
 ## Dataset
 
 Source: Olist Brazilian E-Commerce Public Dataset

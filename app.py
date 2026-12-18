@@ -32,8 +32,39 @@ st.set_page_config(
 # DATABASE CONNECTION
 # ==================================================
 
+def cloud_database_url():
+    import os
+
+    if os.getenv("CHAININTEL_LOCAL") == "1":
+        return None
+
+    url = os.getenv("CHAININTEL_DATABASE_URL")
+
+    if not url:
+        try:
+            url = st.secrets.get("CHAININTEL_DATABASE_URL")
+        except FileNotFoundError:
+            return None
+
+    return url
+
+
 @st.cache_resource
 def connect_database():
+    from sqlalchemy.engine import make_url
+
+    url = cloud_database_url()
+
+    if url:
+        db_url = make_url(url)
+
+        if db_url.username != "chainintel_reader":
+            raise ValueError("A read-only database user is required.")
+
+        return create_engine(
+            db_url.set(drivername="postgresql+psycopg2"),
+            pool_pre_ping=True
+        )
 
     return create_engine(
         "postgresql+psycopg2:///chainintel?host=/tmp"
@@ -65,6 +96,15 @@ def load_items():
 
     engine = connect_database()
 
+    if cloud_database_url():
+        query = """
+            SELECT order_id, seller_id, price,
+                   freight_value, category
+            FROM analytics.item_summary
+        """
+        with engine.connect() as connection:
+            return pd.read_sql(query, connection)
+
     query = """
         SELECT
             i.order_id,
@@ -89,7 +129,7 @@ try:
 except Exception as error:
 
     st.error(
-        f"Database connection failed: {error}"
+        "Database connection failed. Check connection settings."
     )
 
     st.stop()

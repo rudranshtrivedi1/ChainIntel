@@ -241,3 +241,16 @@ BCA | Data Analytics | Business Intelligence
 
 ### Demand Forecasting
 ![Demand Forecasting](docs/screenshots/05_demand_forecasting.png)
+## Cloud Demo Data
+
+The four published forecasting CSV files contain derived
+weekly order totals, model forecasts and evaluation metrics
+from the Olist Brazilian E-Commerce Public Dataset.
+
+Source: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
+
+The derived forecasting data is shared under CC BY-NC-SA 4.0:
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+This demonstration is intended for non-commercial,
+educational and portfolio purposes.
